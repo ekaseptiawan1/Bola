@@ -1,97 +1,66 @@
 # BOLA LIVE ID
 
-Portal streaming sepak bola dengan pemutar HLS di website dan dashboard admin untuk mengelola saluran dari sumber yang memiliki izin distribusi.
+Website portal sepak bola versi statis yang dapat di-host gratis dengan GitHub Pages. Tidak membutuhkan VPS, server Node.js, atau domain pribadi.
+
+## Alamat website
+
+Setelah GitHub Pages diaktifkan, alamatnya:
+
+https://ekaseptiawan1.github.io/Bola/
 
 ## Fitur
 
-- Pemutar HLS di halaman utama (HLS.js dan dukungan HLS native browser).
-- Daftar saluran dari API backend.
-- Dashboard admin untuk tambah, edit, dan hapus saluran.
-- Proteksi API admin menggunakan token rahasia.
-- Penyimpanan data saluran persisten melalui Docker volume.
-- Docker Compose untuk instalasi di VPS/cloud.
-- URL playback harus HTTPS.
+- Tampilan responsif untuk HP dan desktop.
+- Pemutar HLS menggunakan HLS.js dan dukungan HLS native browser.
+- Daftar saluran dibaca dari `channels.json`.
+- Hosting file website langsung dari GitHub Pages.
+- Tidak membutuhkan backend atau database.
 
-## Penting: hak siar dan sumber video
+## Mengaktifkan GitHub Pages
 
-Aplikasi ini **tidak menyediakan siaran pertandingan secara otomatis** dan tidak mengambil siaran dari platform lain. Pengelola harus memperoleh URL playback/HLS serta izin distribusi yang secara eksplisit mencakup penayangan pada website ini dari pemegang hak siar atau penyedia berlisensi. Jangan gunakan URL hasil ekstraksi, bypass DRM, atau siaran tanpa izin.
+1. Buka repository https://github.com/ekaseptiawan1/Bola
+2. Pilih **Settings**.
+3. Buka menu **Pages**.
+4. Pada **Build and deployment**, pilih **Deploy from a branch**.
+5. Pilih branch **main** dan folder **/ (root)**, lalu tekan **Save**.
+6. Tunggu proses publikasi selesai. Buka https://ekaseptiawan1.github.io/Bola/
 
-URL HLS yang dimasukkan ke dashboard akan dikirim ke browser pengunjung agar pemutar dapat mengambil video langsung dari penyedia. Pastikan kontrak penyedia mengizinkan pemutaran di domain kamu, dan penyedia mengatur CORS, token playback, geoblocking, serta batas penonton sesuai kebutuhan.
-
-## Struktur proyek
-
-- `server.js` — backend API dan server web.
-- `public/index.html` — halaman penonton.
-- `public/app.js` — daftar saluran dan pemutar HLS.
-- `public/admin.html` — dashboard admin.
-- `public/admin.js` — pengelolaan saluran.
-- `public/styles.css` — tampilan responsif.
-- `Dockerfile`, `docker-compose.yml` — deployment container.
-- `.env.example` — contoh konfigurasi rahasia.
-- `data/` — penyimpanan JSON di volume Docker.
-
-## Menjalankan di komputer untuk uji coba
-
-Butuh Node.js 20 atau lebih baru.
-
-```bash
-npm install
-ADMIN_TOKEN='ganti-dengan-token-acak-panjang' npm start
-```
-
-Buka:
-- Website: http://localhost:8080
-- Admin: http://localhost:8080/admin.html
-
-Masukkan token yang sama dengan nilai `ADMIN_TOKEN` untuk mengelola saluran. Untuk pengujian lokal, gunakan token acak minimal 32 karakter.
-
-## Deploy di VPS menggunakan Docker
-
-1. Siapkan VPS Linux dengan Docker Engine dan Docker Compose plugin.
-2. Clone repository:
-
-```bash
-git clone https://github.com/ekaseptiawan1/Bola.git
-cd Bola
-```
-
-3. Buat token rahasia dan file environment:
-
-```bash
-cp .env.example .env
-openssl rand -hex 32
-```
-
-Salin hasil perintah `openssl` sebagai nilai `ADMIN_TOKEN` di file `.env`. Jangan unggah file `.env` ke GitHub dan jangan bagikan token admin.
-
-4. Jalankan:
-
-```bash
-docker compose up -d --build
-docker compose logs -f
-```
-
-Aplikasi mendengarkan di `127.0.0.1:8080` pada host. Letakkan reverse proxy HTTPS (misalnya Caddy atau Nginx) di depan aplikasi untuk domain kamu. Jangan mengekspos dashboard admin atau token melalui HTTP publik. Atur firewall agar port aplikasi hanya dapat diakses oleh reverse proxy lokal. Pastikan HTTPS aktif sebelum memberikan akses kepada pengguna.
-
-5. Buka domain HTTPS kamu, lalu masuk ke `/admin.html`.
+Jika GitHub menampilkan opsi Actions sebagai sumber deployment, gunakan workflow Pages yang tersedia atau pilih konfigurasi branch sesuai opsi yang ditampilkan GitHub.
 
 ## Menambahkan saluran
 
-Di dashboard admin:
-1. Masukkan token admin.
-2. Isi nama saluran dan kategori.
-3. Masukkan URL HLS HTTPS yang diberikan penyedia berizin.
-4. Pilih status LIVE atau OFFLINE.
-5. Simpan. Saluran akan muncul pada halaman utama.
+Edit file `channels.json` di repository, lalu isi array `channels`. Contoh format:
 
-## Catatan operasional
+```json
+{
+  "channels": [
+    {
+      "name": "Nama Saluran Resmi",
+      "description": "Deskripsi pertandingan atau saluran",
+      "status": "LIVE",
+      "url": "https://provider.example/path/authorized-stream.m3u8"
+    }
+  ]
+}
+```
 
-- Server aplikasi ini mengelola metadata saluran; video dikirim langsung dari infrastruktur penyedia streaming, bukan melalui VPS ini.
-- Kapasitas penonton, bandwidth video, autentikasi playback, dan biaya CDN ditentukan oleh penyedia sumber video.
-- URL HLS yang bersifat publik dapat terlihat oleh pengguna website. Jika penyedia mensyaratkan URL bertanda tangan atau token singkat, gunakan mekanisme resmi yang disediakan penyedia sebelum integrasi.
-- Data saluran disimpan di Docker volume `bola_data`. Backup volume secara berkala.
-- GitHub Pages saja tidak cukup untuk menjalankan backend Node.js. Gunakan VPS atau platform hosting yang mendukung container/Node.js.
-- Belum ada integrasi otomatis jadwal pertandingan, skor langsung, pembayaran, atau akun penonton.
+Ganti URL contoh dengan URL HLS HTTPS yang diberikan penyedia dan secara eksplisit diizinkan untuk diputar serta disematkan pada website publik. Setelah perubahan disimpan ke branch `main`, GitHub Pages akan memperbarui website secara otomatis dalam beberapa saat.
+
+## Batasan GitHub Pages
+
+- GitHub Pages hanya menjalankan file statis HTML, CSS, dan JavaScript. Backend Node.js, API admin, dan database dari versi VPS tidak berjalan di GitHub Pages.
+- Pengelolaan saluran dilakukan dengan mengedit `channels.json` di GitHub; tidak ada dashboard admin di website.
+- URL stream yang ditaruh di file publik dapat dilihat pengunjung. Jangan masukkan URL rahasia, token pribadi, atau kredensial.
+- Pemutaran HLS bergantung pada izin embed, CORS, dan dukungan browser dari penyedia. GitHub Pages tidak dapat memperbaiki pembatasan tersebut.
+- Website ini tidak mengambil atau menyediakan siaran otomatis. Jangan gunakan tautan hasil ekstraksi, bypass DRM, atau siaran tanpa izin. Hak siar tetap milik pemegang lisensi.
+
+## File proyek
+
+- `index.html` — website dan pemutar HLS.
+- `channels.json` — konfigurasi daftar saluran.
+- `.nojekyll` — penanda GitHub Pages.
+
+File backend/Docker lama masih tersimpan di repository sebagai versi alternatif untuk deployment server, tetapi tidak digunakan oleh GitHub Pages.
 
 ## Lisensi
 
