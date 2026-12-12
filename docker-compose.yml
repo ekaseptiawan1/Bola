@@ -1,0 +1,21 @@
+services:
+  bola-live-id:
+    build: .
+    container_name: bola-live-id
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Set ADMIN_TOKEN in .env}
+      DATA_DIR: /app/data
+    ports:
+      - "8080:8080"
+    volumes:
+      - bola_data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+volumes:
+  bola_data:
