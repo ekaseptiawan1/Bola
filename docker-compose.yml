@@ -8,8 +8,10 @@ services:
       PORT: 8080
       ADMIN_TOKEN: ${ADMIN_TOKEN:?Set ADMIN_TOKEN in .env}
       DATA_DIR: /app/data
+    # Reverse proxy HTTPS pada host mengakses aplikasi melalui localhost.
+    # Jangan expose port ini langsung ke internet.
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - bola_data:/app/data
     security_opt:
